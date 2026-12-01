@@ -71,10 +71,37 @@
   }
 }
 
+@keyframes backdrop-snowfall {
+  0% {
+    transform: translate3d(0, -2vh, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-8px, 104vh, 0);
+  }
+}
+
 .animate-twinkle {
   animation: gentle-twinkle 4s ease-in-out infinite;
 }
 
 .animate-float {
   animation: soft-float 6s ease-in-out infinite;
+}
+
+.animate-backdrop-snow {
+  animation-name: backdrop-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-twinkle,
+  .animate-float,
+  .animate-backdrop-snow {
+    animation: none !important;
+  }
 }

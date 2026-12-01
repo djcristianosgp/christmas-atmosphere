@@ -1,7 +1,9 @@
 import lottie, { type AnimationItem } from 'lottie-web'
 import * as React from 'react'
 import { InteractiveSceneCanvas } from './scenes2d/InteractiveSceneCanvas'
+import type { QualityProfile } from '@/hooks/useDeviceCapabilities'
 import type { Scene } from '@/types/scene'
+import type { ExperienceSpeed } from '@/types/world'
 
 interface SceneRendererProps {
   scene: Scene
@@ -9,10 +11,19 @@ interface SceneRendererProps {
   volume: number
   muted: boolean
   durationOverrideSeconds?: number
+  quality?: QualityProfile
+  experienceSpeed?: ExperienceSpeed
+  enableTimer?: boolean
   onEnded: () => void
   onLoadStart?: () => void
   onReady?: () => void
   onError?: (errorMessage: string) => void
+}
+
+const SPEED_FACTORS: Record<ExperienceSpeed, number> = {
+  slow: 0.75,
+  balanced: 1,
+  dynamic: 1.25,
 }
 
 export function SceneRenderer({
@@ -21,6 +32,9 @@ export function SceneRenderer({
   volume,
   muted,
   durationOverrideSeconds,
+  quality,
+  experienceSpeed = 'balanced',
+  enableTimer = true,
   onEnded,
   onLoadStart,
   onReady,
@@ -30,35 +44,61 @@ export function SceneRenderer({
   const lottieContainerRef = React.useRef<HTMLDivElement | null>(null)
   const lottieInstanceRef = React.useRef<AnimationItem | null>(null)
   const timerRef = React.useRef<number | null>(null)
+  const isPlayingRef = React.useRef(isPlaying)
+  const callbacksRef = React.useRef({ onEnded, onLoadStart, onReady, onError })
 
-  // Optional duration override (used in Presentation mode or short demo loops)
+  React.useEffect(() => {
+    isPlayingRef.current = isPlaying
+    callbacksRef.current = { onEnded, onLoadStart, onReady, onError }
+  }, [isPlaying, onEnded, onLoadStart, onReady, onError])
+
+  // Scene duration timer (respects experienceSpeed when no explicit slide override is set)
   React.useEffect(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current)
       timerRef.current = null
     }
 
-    if (!isPlaying) return
+    if (!isPlaying || !enableTimer) return
 
-    const targetDuration =
+    const baseDuration =
       durationOverrideSeconds ??
       (scene.format === 'lottie' || scene.format === 'scene2d'
-        ? scene.durationSeconds
+        ? (scene.recommendedDuration ?? scene.durationSeconds)
         : undefined)
-    if (targetDuration && targetDuration > 0) {
+
+    if (baseDuration && baseDuration > 0) {
+      const durationFactor =
+        durationOverrideSeconds !== undefined
+          ? 1
+          : experienceSpeed === 'slow'
+            ? 1.35
+            : experienceSpeed === 'dynamic'
+              ? 0.78
+              : 1
       timerRef.current = window.setTimeout(() => {
-        onEnded()
-      }, targetDuration * 1000)
+        callbacksRef.current.onEnded()
+      }, Math.round(baseDuration * durationFactor * 1000))
     }
 
     return () => {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current)
+        timerRef.current = null
       }
     }
-  }, [scene.id, scene.format, scene.durationSeconds, durationOverrideSeconds, isPlaying, onEnded])
+  }, [
+    scene.id,
+    scene.format,
+    scene.durationSeconds,
+    scene.recommendedDuration,
+    durationOverrideSeconds,
+    experienceSpeed,
+    isPlaying,
+    enableTimer,
+  ])
 
-  // Video playback synchronization
+  // Video playback synchronization & strict buffer cleanup on unmount
   React.useEffect(() => {
     if (scene.format === 'lottie' || scene.format === 'scene2d') return
     const video = videoRef.current
@@ -77,11 +117,10 @@ export function SceneRenderer({
       const playPromise = video.play()
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // If unmuted autoplay was blocked by browser, fallback to muted playback
           if (!video.muted) {
             video.muted = true
             video.play().catch(() => {
-              onError?.('Não foi possível iniciar a reprodução automática.')
+              callbacksRef.current.onError?.('Não foi possível iniciar a reprodução automática.')
             })
           }
         })
@@ -89,7 +128,18 @@ export function SceneRenderer({
     } else {
       video.pause()
     }
-  }, [isPlaying, scene.id, scene.format, onError])
+  }, [isPlaying, scene.id, scene.format])
+
+  React.useEffect(() => {
+    const video = videoRef.current
+    return () => {
+      if (video) {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+    }
+  }, [scene.id])
 
   // Lottie animation lifecycle
   React.useEffect(() => {
@@ -98,7 +148,7 @@ export function SceneRenderer({
     if (!container) return
 
     let cancelled = false
-    onLoadStart?.()
+    callbacksRef.current.onLoadStart?.()
 
     fetch(scene.filePath)
       .then((res) => {
@@ -112,15 +162,15 @@ export function SceneRenderer({
           container: lottieContainerRef.current,
           renderer: 'svg',
           loop: true,
-          autoplay: isPlaying,
+          autoplay: isPlayingRef.current,
           animationData,
         })
         lottieInstanceRef.current = anim
-        onReady?.()
+        callbacksRef.current.onReady?.()
       })
       .catch(() => {
         if (!cancelled) {
-          onError?.(`Falha ao carregar animação Lottie: ${scene.name}`)
+          callbacksRef.current.onError?.(`Falha ao carregar animação Lottie: ${scene.name}`)
         }
       })
 
@@ -141,11 +191,17 @@ export function SceneRenderer({
   }, [isPlaying, scene.format])
 
   if (scene.format === 'scene2d') {
+    const speedFactor = quality?.prefersReducedMotion
+      ? 0.2
+      : SPEED_FACTORS[experienceSpeed]
     return (
-      <div className="relative h-full w-full overflow-hidden bg-[#101827]">
+      <div className="relative h-full w-full overflow-hidden bg-[#0B1220]">
         <InteractiveSceneCanvas
           sceneId={scene.id}
           isPlaying={isPlaying}
+          dprCap={quality?.dprCap ?? 1.75}
+          frameIntervalMs={quality?.frameIntervalMs ?? 16}
+          speedFactor={speedFactor}
           onReady={onReady}
         />
       </div>
@@ -154,7 +210,7 @@ export function SceneRenderer({
 
   if (scene.format === 'lottie') {
     return (
-      <div className="relative flex h-full w-full items-center justify-center bg-[#101827]">
+      <div className="relative flex h-full w-full items-center justify-center bg-[#0B1220]">
         <div ref={lottieContainerRef} className="h-full w-full" />
       </div>
     )
@@ -170,7 +226,7 @@ export function SceneRenderer({
       playsInline
       autoPlay={isPlaying}
       muted={muted}
-      loop={Boolean(durationOverrideSeconds)}
+      loop={Boolean(durationOverrideSeconds || scene.seamlessLoop)}
       preload="auto"
       onLoadStart={onLoadStart}
       onCanPlay={onReady}

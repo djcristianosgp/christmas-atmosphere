@@ -1,17 +1,21 @@
 import * as React from 'react'
 import { AmbientBackdrop } from '@/components/layout/AmbientBackdrop'
 import { type AppRoute, Navbar } from '@/components/layout/Navbar'
+import { AppStateProvider } from '@/components/providers/AppStateProvider'
 import { AmbientPlayer, type AmbientPlayItem } from '@/features/player/AmbientPlayer'
-import { AppStateProvider, useAppState } from '@/hooks/useAppState'
+import { useAppState } from '@/hooks/useAppState'
 import { HomePage } from '@/pages/HomePage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { PresentationsPage } from '@/pages/PresentationsPage'
+import { sharedAmbientAudioEngine } from '@/services/ambientAudioEngine'
 import { mediaCatalogService } from '@/services/mediaCatalogService'
 import type { Scene } from '@/types/scene'
+import type { WorldId } from '@/types/world'
 
 interface ActivePlaybackSession {
   title: string
   items: AmbientPlayItem[]
+  activeWorldId?: WorldId
   isPresentation: boolean
   loop: boolean
 }
@@ -30,22 +34,50 @@ function AppShell() {
     setRoute('player')
   }
 
-  const handleStartAtmosphere = (atmosphereId: string) => {
-    const atmosphere = mediaCatalogService.getAtmosphereById(atmosphereId)
-    const scenes = mediaCatalogService.getAtmosphereScenes(atmosphereId)
-    setLastAtmosphere(atmosphereId)
+  const handleStartAtmosphere = (atmosphereOrWorldId: string, withSound = false) => {
+    if (withSound) {
+      sharedAmbientAudioEngine.unlockFromUserGesture()
+      updatePreferences({ muted: false })
+    }
+
+    const atmosphere = mediaCatalogService.getAtmosphereById(atmosphereOrWorldId)
+    const scenes = mediaCatalogService.getAtmosphereScenes(atmosphereOrWorldId)
+    const canonicalAtmId = atmosphere?.id ?? atmosphereOrWorldId
+    setLastAtmosphere(canonicalAtmId)
+
     launchPlayer({
-      title: atmosphere?.name ?? 'Modo Ambiente',
+      title: atmosphere?.name ?? 'Christmas Immersive',
       items: scenes.map((scene) => ({ scene })),
+      activeWorldId: atmosphere?.worldId,
       isPresentation: false,
       loop: true,
     })
   }
 
-  const handleQuickStartAmbient = () => {
+  const handleSwitchWorldInsidePlayer = React.useCallback(
+    (targetWorldId: WorldId) => {
+      const atmosphere = mediaCatalogService.getAtmosphereById(targetWorldId)
+      const scenes = mediaCatalogService.getAtmosphereScenes(targetWorldId)
+      if (atmosphere) {
+        setLastAtmosphere(atmosphere.id)
+      }
+      setSession({
+        title: atmosphere?.name ?? 'Christmas Immersive',
+        items: scenes.map((scene) => ({ scene })),
+        activeWorldId: targetWorldId,
+        isPresentation: false,
+        loop: true,
+      })
+    },
+    [setLastAtmosphere],
+  )
+
+  const handleQuickStartImmersive = () => {
     const targetId =
-      state.lastAtmosphereId ?? mediaCatalogService.getAtmospheres()[0]?.id ?? 'natal-aconchegante'
-    handleStartAtmosphere(targetId)
+      state.lastAtmosphereId ??
+      mediaCatalogService.getAtmospheres()[0]?.id ??
+      'natal-aconchegante'
+    handleStartAtmosphere(targetId, false)
   }
 
   const handlePlayScenes = (scenes: Scene[], title: string) => {
@@ -85,7 +117,7 @@ function AppShell() {
           onNavigate={setRoute}
           tvMode={state.preferences.tvMode}
           onToggleTvMode={() => updatePreferences({ tvMode: !state.preferences.tvMode })}
-          onQuickStartAmbient={handleQuickStartAmbient}
+          onQuickStartAmbient={handleQuickStartImmersive}
         />
       )}
 
@@ -112,9 +144,11 @@ function AppShell() {
         <AmbientPlayer
           title={session.title}
           items={session.items}
+          activeWorldId={session.activeWorldId}
           isPresentation={session.isPresentation}
           loop={session.loop}
           autoEnterFullscreen={true}
+          onSwitchWorld={session.isPresentation ? undefined : handleSwitchWorldInsidePlayer}
           onExit={handleExitPlayer}
         />
       )}

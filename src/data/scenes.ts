@@ -1,5 +1,6 @@
 import { EXTRA_SCENES_CATALOG } from './extraScenes'
 import { PHRASE_SCENES_CATALOG } from './phraseScenes'
+import { enrichSceneMetadata } from './sceneMetadata'
 import { UNIQUE_SCENES_CATALOG } from './uniqueScenes'
 import type { Scene } from '@/types/scene'
 
@@ -238,4 +239,4 @@ export const SCENES_CATALOG: Scene[] = [
   ...EXTRA_SCENES_CATALOG,
   ...UNIQUE_SCENES_CATALOG,
   ...PHRASE_SCENES_CATALOG,
-]
+].map(enrichSceneMetadata)

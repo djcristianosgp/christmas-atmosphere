@@ -74,7 +74,7 @@ export function Navbar({
           </Button>
           <Button size="sm" onClick={onQuickStartAmbient}>
             <MonitorPlay className="h-4 w-4" />
-            Modo Ambiente
+            Christmas Immersive
           </Button>
         </div>
       </div>

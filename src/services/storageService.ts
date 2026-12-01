@@ -1,4 +1,9 @@
-import type { PlaybackPreferences, StoredAppState } from '@/types/preferences'
+import type {
+  LivingEffectsPreferences,
+  PlaybackPreferences,
+  SoundscapePreferences,
+  StoredAppState,
+} from '@/types/preferences'
 import type { PresentationConfig } from '@/types/presentation'
 
 const STORAGE_KEYS = {
@@ -6,15 +11,53 @@ const STORAGE_KEYS = {
   PRESENTATION: 'christmas_atmosphere_presentation_v1',
 } as const
 
+export const DEFAULT_LIVING_EFFECTS: LivingEffectsPreferences = {
+  enabled: true,
+  snowIntensity: 0.55,
+  magicIntensity: 0.5,
+  effects: {
+    snow: true,
+    twinklingLights: true,
+    goldenReflections: true,
+    distantLights: true,
+    shootingStars: true,
+    luminousParticles: true,
+    sparkles: true,
+    magicTrails: true,
+    chimneySmoke: true,
+    driftingClouds: true,
+    softMist: true,
+    treeSway: true,
+    characterMotion: true,
+  },
+}
+
+export const DEFAULT_SOUNDSCAPE: SoundscapePreferences = {
+  musicEnabled: true,
+  layerVolumes: {
+    music: 0.45,
+    fireplace: 0.55,
+    wind: 0.35,
+    bells: 0.35,
+    village: 0.35,
+  },
+}
+
 export const DEFAULT_PREFERENCES: PlaybackPreferences = {
-  volume: 0.6,
+  volume: 0.65,
   muted: true, // Audio must remain muted until explicit user interaction
   transition: 'crossfade',
-  transitionDurationMs: 1200,
+  transitionDurationMs: 1600,
   shuffle: true,
   tvMode: false,
+  immersiveMode: true,
   preferredResolution: 'auto',
   inactivityTimeoutMs: 4000,
+  qualityTier: 'auto',
+  experienceSpeed: 'balanced',
+  sceneDurationSeconds: 0, // 0 = use World / Scene recommended duration
+  livingEffects: DEFAULT_LIVING_EFFECTS,
+  soundscape: DEFAULT_SOUNDSCAPE,
 }
 
 export const DEFAULT_APP_STATE: StoredAppState = {
@@ -41,6 +84,34 @@ function safeParse<T>(raw: string | null, fallback: T): T {
   }
 }
 
+export function mergePreferences(
+  saved?: Partial<PlaybackPreferences>,
+  forceMutedOnBoot = false,
+): PlaybackPreferences {
+  const incoming = saved ?? {}
+  return {
+    ...DEFAULT_PREFERENCES,
+    ...incoming,
+    muted: forceMutedOnBoot ? true : (incoming.muted ?? DEFAULT_PREFERENCES.muted),
+    livingEffects: {
+      ...DEFAULT_LIVING_EFFECTS,
+      ...(incoming.livingEffects ?? {}),
+      effects: {
+        ...DEFAULT_LIVING_EFFECTS.effects,
+        ...(incoming.livingEffects?.effects ?? {}),
+      },
+    },
+    soundscape: {
+      ...DEFAULT_SOUNDSCAPE,
+      ...(incoming.soundscape ?? {}),
+      layerVolumes: {
+        ...DEFAULT_SOUNDSCAPE.layerVolumes,
+        ...(incoming.soundscape?.layerVolumes ?? {}),
+      },
+    },
+  }
+}
+
 export const storageService = {
   getAppState(): StoredAppState {
     if (typeof window === 'undefined') return DEFAULT_APP_STATE
@@ -51,12 +122,7 @@ export const storageService = {
     return {
       ...DEFAULT_APP_STATE,
       ...parsed,
-      preferences: {
-        ...DEFAULT_PREFERENCES,
-        ...(parsed.preferences ?? {}),
-        // Always start muted on fresh page load to respect browser autoplay policies
-        muted: true,
-      },
+      preferences: mergePreferences(parsed.preferences, true),
     }
   },
 

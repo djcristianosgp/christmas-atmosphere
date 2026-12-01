@@ -8,7 +8,14 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': path.resolve(import.meta.dirname, './src'),
+      'lottie-web': path.resolve(
+        import.meta.dirname,
+        './node_modules/lottie-web/build/player/lottie_light.js',
+      ),
     },
+  },
+  build: {
+    chunkSizeWarningLimit: 750,
   },
 })

@@ -88,6 +88,7 @@ export function SortableSceneItem({
           >
             <option value={8}>8s</option>
             <option value={12}>12s</option>
+            <option value={16}>16s</option>
             <option value={20}>20s</option>
             <option value={30}>30s</option>
             <option value={60}>60s</option>

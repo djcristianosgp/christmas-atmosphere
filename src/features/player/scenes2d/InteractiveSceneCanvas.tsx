@@ -4,23 +4,36 @@ import { renderScene2D } from './renderScene2D'
 interface InteractiveSceneCanvasProps {
   sceneId: string
   isPlaying: boolean
+  dprCap?: number
+  frameIntervalMs?: number
+  speedFactor?: number
   onReady?: () => void
 }
 
 export function InteractiveSceneCanvas({
   sceneId,
   isPlaying,
+  dprCap = 1.75,
+  frameIntervalMs = 16,
+  speedFactor = 1,
   onReady,
 }: InteractiveSceneCanvasProps) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const elapsedRef = React.useRef(0)
   const lastFrameTimeRef = React.useRef<number | null>(null)
+  const lastDrawTimeRef = React.useRef<number>(0)
+  const onReadyRef = React.useRef(onReady)
+
+  React.useEffect(() => {
+    onReadyRef.current = onReady
+  }, [onReady])
 
   React.useEffect(() => {
     elapsedRef.current = 0
     lastFrameTimeRef.current = null
-    onReady?.()
-  }, [sceneId, onReady])
+    lastDrawTimeRef.current = 0
+    onReadyRef.current?.()
+  }, [sceneId])
 
   React.useEffect(() => {
     const canvas = canvasRef.current
@@ -33,7 +46,7 @@ export function InteractiveSceneCanvas({
     const resize = () => {
       const parent = canvas.parentElement
       if (!parent) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
       const width = parent.clientWidth
       const height = parent.clientHeight
       if (width === 0 || height === 0) return
@@ -56,14 +69,17 @@ export function InteractiveSceneCanvas({
       lastFrameTimeRef.current = now
 
       if (isPlaying) {
-        elapsedRef.current += Math.min(dt, 0.1)
+        elapsedRef.current += Math.min(dt, 0.1) * speedFactor
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const cssW = canvas.width / dpr
-      const cssH = canvas.height / dpr
-      if (cssW > 0 && cssH > 0) {
-        renderScene2D(sceneId, ctx, cssW, cssH, elapsedRef.current)
+      if (now - lastDrawTimeRef.current >= frameIntervalMs) {
+        lastDrawTimeRef.current = now
+        const dpr = Math.min(window.devicePixelRatio || 1, dprCap)
+        const cssW = canvas.width / dpr
+        const cssH = canvas.height / dpr
+        if (cssW > 0 && cssH > 0) {
+          renderScene2D(sceneId, ctx, cssW, cssH, elapsedRef.current)
+        }
       }
 
       rafId = window.requestAnimationFrame(renderLoop)
@@ -75,7 +91,7 @@ export function InteractiveSceneCanvas({
       window.cancelAnimationFrame(rafId)
       observer.disconnect()
     }
-  }, [sceneId, isPlaying])
+  }, [sceneId, isPlaying, dprCap, frameIntervalMs, speedFactor])
 
   return (
     <canvas

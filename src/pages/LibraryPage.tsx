@@ -1,4 +1,4 @@
-import { Film, Heart, Play, Search, Trash2 } from 'lucide-react'
+import { Film, Heart, Play, Search, Sparkles, Trash2 } from 'lucide-react'
 import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { ScenePreviewModal } from '@/features/library/ScenePreviewModal'
 import { useAppState } from '@/hooks/useAppState'
 import { mediaCatalogService } from '@/services/mediaCatalogService'
 import type { Scene, SceneCategoryId } from '@/types/scene'
+import type { WorldId } from '@/types/world'
 
 interface LibraryPageProps {
   onPlayScenes: (scenes: Scene[], title: string) => void
@@ -24,11 +25,13 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
   } = useAppState()
 
   const [selectedCategory, setSelectedCategory] = React.useState<SceneCategoryId | 'all'>('all')
+  const [selectedWorld, setSelectedWorld] = React.useState<WorldId | 'all'>('all')
   const [searchQuery, setSearchQuery] = React.useState('')
   const [onlyFavorites, setOnlyFavorites] = React.useState(false)
   const [previewScene, setPreviewScene] = React.useState<Scene | null>(null)
 
   const categories = mediaCatalogService.getCategories()
+  const worlds = mediaCatalogService.getWorlds()
   const totalCount = mediaCatalogService.getAllScenes().length
 
   const categoryNameMap = React.useMemo(
@@ -40,11 +43,12 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
     () =>
       mediaCatalogService.filterScenes({
         category: selectedCategory,
+        worldId: selectedWorld,
         query: searchQuery,
         onlyFavorites,
         favoriteIds: state.favoriteSceneIds,
       }),
-    [selectedCategory, searchQuery, onlyFavorites, state.favoriteSceneIds],
+    [selectedCategory, selectedWorld, searchQuery, onlyFavorites, state.favoriteSceneIds],
   )
 
   const selectedScenes = React.useMemo(
@@ -62,13 +66,13 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D9B66F]">
-            Catálogo de Animações
+            Catálogo Cinematográfico
           </p>
           <h1 className="mt-1 font-display text-3xl font-semibold text-[#F5F2EA] sm:text-4xl">
             Biblioteca de Cenas
           </h1>
           <p className="mt-1.5 text-sm text-[#F5F2EA]/70">
-            {totalCount} cenas disponíveis em MP4, WebM e Lottie •{' '}
+            {totalCount} cenas integradas aos 4 Christmas Worlds •{' '}
             {filteredScenes.length} exibidas
           </p>
         </div>
@@ -81,7 +85,7 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
       </div>
 
       {/* Filters Bar */}
-      <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#D9B66F]/15 bg-[#141e30]/75 p-4 backdrop-blur-md">
+      <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#D9B66F]/15 bg-[#0F192C]/80 p-4 backdrop-blur-md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F5F2EA]/45" />
@@ -103,17 +107,51 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
           </Button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* Filter by Christmas World */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#D9B66F]">
+            <Sparkles className="h-3 w-3" />
+            Universos:
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedWorld('all')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+              selectedWorld === 'all'
+                ? 'bg-[#D9B66F] text-[#101827]'
+                : 'bg-white/5 text-[#F5F2EA]/75 hover:bg-white/10'
+            }`}
+          >
+            Todos
+          </button>
+          {worlds.map((world) => (
+            <button
+              key={world.id}
+              type="button"
+              onClick={() => setSelectedWorld(world.id)}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition ${
+                selectedWorld === world.id
+                  ? 'bg-[#D9B66F] text-[#101827]'
+                  : 'bg-white/5 text-[#F5F2EA]/75 hover:bg-white/10'
+              }`}
+            >
+              {world.name}
+            </button>
+          ))}
+        </div>
+
+        {/* Filter by Category */}
+        <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
           <button
             type="button"
             onClick={() => setSelectedCategory('all')}
             className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
               selectedCategory === 'all'
-                ? 'bg-[#D9B66F] text-[#101827]'
+                ? 'bg-[#164B36] text-[#F5F2EA] ring-1 ring-[#D9B66F]/40'
                 : 'bg-white/5 text-[#F5F2EA]/75 hover:bg-white/10'
             }`}
           >
-            Todas ({totalCount})
+            Todas Categorias ({totalCount})
           </button>
           {categories.map((cat) => (
             <button
@@ -122,7 +160,7 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
               onClick={() => setSelectedCategory(cat.id)}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 selectedCategory === cat.id
-                  ? 'bg-[#D9B66F] text-[#101827]'
+                  ? 'bg-[#164B36] text-[#F5F2EA] ring-1 ring-[#D9B66F]/40'
                   : 'bg-white/5 text-[#F5F2EA]/75 hover:bg-white/10'
               }`}
             >
@@ -176,6 +214,7 @@ export function LibraryPage({ onPlayScenes, onSendToPresentation }: LibraryPageP
             className="mt-5"
             onClick={() => {
               setSelectedCategory('all')
+              setSelectedWorld('all')
               setSearchQuery('')
               setOnlyFavorites(false)
             }}

@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import type { AmbientPlayItem } from '@/features/player/AmbientPlayer'
+import { SceneThumbnail } from '@/features/player/scenes2d/SceneThumbnail'
 import { SortableSceneItem } from '@/features/presentations/SortableSceneItem'
 import { useAppState } from '@/hooks/useAppState'
 import { mediaCatalogService } from '@/services/mediaCatalogService'
@@ -265,12 +266,19 @@ export function PresentationsPage({ onPlayPresentation }: PresentationsPageProps
                   className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0d1422]/70 p-2.5 transition hover:border-[#D9B66F]/35"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <img
-                      src={scene.thumbnailPath}
-                      alt={scene.name}
-                      loading="lazy"
-                      className="h-11 w-18 shrink-0 rounded-lg object-cover"
-                    />
+                    {scene.format === 'scene2d' ? (
+                      <SceneThumbnail
+                        sceneId={scene.id}
+                        className="h-11 w-18 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={scene.thumbnailPath}
+                        alt={scene.name}
+                        loading="lazy"
+                        className="h-11 w-18 shrink-0 rounded-lg object-cover"
+                      />
+                    )}
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-[#F5F2EA]">
                         {scene.name}
