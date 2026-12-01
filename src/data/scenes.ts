@@ -1,6 +1,9 @@
+import { EXTRA_SCENES_CATALOG } from './extraScenes'
+import { PHRASE_SCENES_CATALOG } from './phraseScenes'
+import { UNIQUE_SCENES_CATALOG } from './uniqueScenes'
 import type { Scene } from '@/types/scene'
 
-export const SCENES_CATALOG: Scene[] = [
+const BASE_SCENES_CATALOG: Scene[] = [
   // 1. Natal Aconchegante (cozy)
   {
     id: 'cozy-fireplace-hearth',
@@ -11,7 +14,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/cozy-fireplace-hearth.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['lareira', 'fogo', 'quente', 'sala', 'ceia'],
   },
   {
@@ -23,7 +26,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/cozy-pine-tree-glow.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['árvore', 'luzes', 'bokeh', 'pinheiro', 'aconchego'],
   },
   {
@@ -35,7 +38,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/cozy-candlelight-window.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['velas', 'janela', 'neve', 'quente', 'intimista'],
   },
 
@@ -49,7 +52,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/villages-alpine-lights.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['vila', 'alpina', 'casas', 'neve', 'noite'],
   },
   {
@@ -61,7 +64,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/villages-snowy-square.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['praça', 'postes', 'vila', 'inverno'],
   },
   {
@@ -73,7 +76,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/villages-lantern-street.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['rua', 'lanternas', 'estrelas', 'caminhada'],
   },
 
@@ -87,7 +90,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/santa-midnight-sleigh.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['papai noel', 'trenó', 'renas', 'lua', 'magia'],
   },
   {
@@ -99,7 +102,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/santa-reindeer-aurora.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['renas', 'aurora', 'estrelas', 'céu'],
   },
   {
@@ -111,7 +114,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/santa-golden-gifts.jpg',
     durationSeconds: 10,
     resolution: '1920x1080',
-    format: 'lottie',
+    format: 'scene2d',
     tags: ['presentes', 'lottie', 'dourado', 'festa'],
   },
 
@@ -125,7 +128,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/decorations-golden-ornaments.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['bolas', 'dourado', 'ornamentos', 'sofisticado'],
   },
   {
@@ -137,7 +140,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/decorations-festive-wreath.jpg',
     durationSeconds: 10,
     resolution: '1920x1080',
-    format: 'lottie',
+    format: 'scene2d',
     tags: ['guirlanda', 'pinho', 'vermelho', 'lottie'],
   },
   {
@@ -149,7 +152,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/decorations-bokeh-garland.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['pisca-pisca', 'bokeh', 'luzes', 'dourado'],
   },
 
@@ -163,7 +166,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/winter-silent-snowfall.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['floresta', 'neve', 'pinheiros', 'sereno'],
   },
   {
@@ -175,7 +178,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/winter-northern-lights.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['aurora', 'montanhas', 'verde', 'noite'],
   },
   {
@@ -187,7 +190,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/winter-frozen-lake.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['lago', 'lua', 'inverno', 'calma'],
   },
 
@@ -201,7 +204,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/traditional-star-of-bethlehem.jpg',
     durationSeconds: 12,
     resolution: '3840x2160',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['estrela', 'belém', 'religioso', 'luz'],
   },
   {
@@ -213,7 +216,7 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/traditional-nativity-glow.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'webm',
+    format: 'scene2d',
     tags: ['presépio', 'tradição', 'fé', 'noite'],
   },
   {
@@ -225,7 +228,14 @@ export const SCENES_CATALOG: Scene[] = [
     thumbnailPath: '/media/thumbnails/traditional-sacred-candles.jpg',
     durationSeconds: 12,
     resolution: '1920x1080',
-    format: 'mp4',
+    format: 'scene2d',
     tags: ['advento', 'velas', 'igreja', 'paz'],
   },
+]
+
+export const SCENES_CATALOG: Scene[] = [
+  ...BASE_SCENES_CATALOG,
+  ...EXTRA_SCENES_CATALOG,
+  ...UNIQUE_SCENES_CATALOG,
+  ...PHRASE_SCENES_CATALOG,
 ]

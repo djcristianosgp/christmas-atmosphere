@@ -14,7 +14,7 @@ Aplicação web desenvolvida em React, TypeScript, Vite e Tailwind CSS para tran
   - Recuperação automática de falhas e indicador discreto de perda de conexão.
   - Áudio iniciado em mudo por padrão, habilitado após interação explícita do usuário.
 - **Biblioteca de Cenas**:
-  - 18 cenas cadastradas em 6 categorias (3 por categoria), nos formatos **MP4 (H.264)**, **WebM** e **Lottie JSON**.
+  - **92 cenas cadastradas** em 6 categorias (incluindo cenários 2D responsivos com personagens animados como Papai Noel, Elfos, Pinguins, Bonecos de Neve, Quebra-Nozes, Anjos, Trenó, Trem Natalino e Carrossel), além de suporte a **MP4 (H.264)**, **WebM** e **Lottie JSON**.
   - Pesquisa por nome/descrição/tags, filtro por categoria e favoritos, visualização individual em modal e seleção de até 10 cenas.
 - **Criador de Apresentações**:
   - Seleção de até 10 cenas, reordenação por arrastar e soltar (`@dnd-kit`), configuração de duração e transição por slide e reprodução direta no navegador.

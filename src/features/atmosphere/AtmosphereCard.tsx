@@ -2,6 +2,7 @@ import { Play, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { SceneThumbnail } from '@/features/player/scenes2d/SceneThumbnail'
 import { cn } from '@/lib/utils'
 import type { Atmosphere } from '@/types/atmosphere'
 
@@ -20,12 +21,19 @@ export function AtmosphereCard({ atmosphere, isLastUsed = false, onStart }: Atmo
       )}
     >
       <div className="relative aspect-video w-full overflow-hidden bg-[#0c121e]">
-        <img
-          src={atmosphere.previewImage}
-          alt={atmosphere.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+        {atmosphere.sceneIds[0] ? (
+          <SceneThumbnail
+            sceneId={atmosphere.sceneIds[0]}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        ) : (
+          <img
+            src={atmosphere.previewImage}
+            alt={atmosphere.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#101827] via-[#101827]/35 to-transparent" />
         <div className="absolute left-3.5 top-3.5 flex items-center gap-2">
           <Badge variant="muted" className="backdrop-blur-md">

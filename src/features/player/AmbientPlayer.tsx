@@ -111,6 +111,7 @@ export function AmbientPlayer({
   // Preload ONLY the next scene (never the entire library)
   React.useEffect(() => {
     if (!nextItem || nextItem.scene.id === currentItem?.scene.id) return
+    if (nextItem.scene.format === 'scene2d') return
     if (nextItem.scene.format === 'lottie') {
       fetch(nextItem.scene.filePath).catch(() => {})
       return

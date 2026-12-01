@@ -1,5 +1,6 @@
 import lottie, { type AnimationItem } from 'lottie-web'
 import * as React from 'react'
+import { InteractiveSceneCanvas } from './scenes2d/InteractiveSceneCanvas'
 import type { Scene } from '@/types/scene'
 
 interface SceneRendererProps {
@@ -39,7 +40,11 @@ export function SceneRenderer({
 
     if (!isPlaying) return
 
-    const targetDuration = durationOverrideSeconds ?? (scene.format === 'lottie' ? scene.durationSeconds : undefined)
+    const targetDuration =
+      durationOverrideSeconds ??
+      (scene.format === 'lottie' || scene.format === 'scene2d'
+        ? scene.durationSeconds
+        : undefined)
     if (targetDuration && targetDuration > 0) {
       timerRef.current = window.setTimeout(() => {
         onEnded()
@@ -55,7 +60,7 @@ export function SceneRenderer({
 
   // Video playback synchronization
   React.useEffect(() => {
-    if (scene.format === 'lottie') return
+    if (scene.format === 'lottie' || scene.format === 'scene2d') return
     const video = videoRef.current
     if (!video) return
 
@@ -64,7 +69,7 @@ export function SceneRenderer({
   }, [volume, muted, scene.format])
 
   React.useEffect(() => {
-    if (scene.format === 'lottie') return
+    if (scene.format === 'lottie' || scene.format === 'scene2d') return
     const video = videoRef.current
     if (!video) return
 
@@ -134,6 +139,18 @@ export function SceneRenderer({
       lottieInstanceRef.current.pause()
     }
   }, [isPlaying, scene.format])
+
+  if (scene.format === 'scene2d') {
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#101827]">
+        <InteractiveSceneCanvas
+          sceneId={scene.id}
+          isPlaying={isPlaying}
+          onReady={onReady}
+        />
+      </div>
+    )
+  }
 
   if (scene.format === 'lottie') {
     return (

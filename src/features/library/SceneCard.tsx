@@ -2,6 +2,7 @@ import { Check, Eye, Heart, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { SceneThumbnail } from '@/features/player/scenes2d/SceneThumbnail'
 import { cn } from '@/lib/utils'
 import type { Scene } from '@/types/scene'
 import { formatDuration } from '@/utils/formatDuration'
@@ -35,12 +36,19 @@ export function SceneCard({
       )}
     >
       <div className="relative aspect-video w-full overflow-hidden bg-[#0c121e]">
-        <img
-          src={scene.thumbnailPath}
-          alt={scene.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        {scene.format === 'scene2d' ? (
+          <SceneThumbnail
+            sceneId={scene.id}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <img
+            src={scene.thumbnailPath}
+            alt={scene.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#101827] via-transparent to-black/40" />
 
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">

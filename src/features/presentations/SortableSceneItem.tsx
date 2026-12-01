@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVertical, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SceneThumbnail } from '@/features/player/scenes2d/SceneThumbnail'
 import type { PresentationSlide, TransitionType } from '@/types/presentation'
 import type { Scene } from '@/types/scene'
 
@@ -54,11 +55,18 @@ export function SortableSceneItem({
           {index + 1}
         </span>
 
-        <img
-          src={scene.thumbnailPath}
-          alt={scene.name}
-          className="h-12 w-20 shrink-0 rounded-lg object-cover"
-        />
+        {scene.format === 'scene2d' ? (
+          <SceneThumbnail
+            sceneId={scene.id}
+            className="h-12 w-20 shrink-0 rounded-lg object-cover"
+          />
+        ) : (
+          <img
+            src={scene.thumbnailPath}
+            alt={scene.name}
+            className="h-12 w-20 shrink-0 rounded-lg object-cover"
+          />
+        )}
 
         <div className="min-w-0">
           <p className="truncate font-medium text-[#F5F2EA]">{scene.name}</p>
